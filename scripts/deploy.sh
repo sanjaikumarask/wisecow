@@ -5,8 +5,8 @@ IMAGE="${1:?image required}"
 cd "$(dirname "$0")/.."
 
 # Ingress controller (terminates TLS)
-helm upgrade --install traefik traefik \
-  --repo https://traefik.github.io/charts --version 43.2.0 \
+helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik \
+  --version 43.2.0 \
   --namespace traefik --create-namespace \
   --set service.spec.type="${SERVICE_TYPE:-LoadBalancer}"
 kubectl -n traefik rollout status deploy/traefik --timeout=180s
