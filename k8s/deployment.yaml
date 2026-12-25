@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wisecow
+  namespace: wisecow
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: wisecow}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: wisecow}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: wisecow
+          image: ghcr.io/sanjaikumarask/wisecow:latest
+          ports:
+            - containerPort: 4499
+          readinessProbe:
+            tcpSocket: {port: 4499}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: 4499}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            failureThreshold: 5
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
