@@ -30,3 +30,7 @@ By default the target is a temporary kind cluster inside the runner.
 To deploy to a persistent cluster, add its kubeconfig as the `KUBE_CONFIG` repository
 secret. The API server must be reachable from GitHub, and the GHCR package must be
 public (or the cluster needs a pull secret).
+
+## Problem Statement 2
+
+System health monitor and application health checker: [problem-statement-2](problem-statement-2/).
